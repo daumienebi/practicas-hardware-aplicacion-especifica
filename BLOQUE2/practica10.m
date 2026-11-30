@@ -117,14 +117,13 @@ closePreview(cam);
 close(Wobj);
 delete(cam);
 %% Calcular el rendimiento del sistema expresado en frames/segundo (fps).
-%% Calcular rendimiento del sistema y aceleracion del video final
 fps_sistema = nImg / tiempo_total;
-aceleracion = fps_reproduccion / fps_sistema;
 
 disp(['Tiempo total: ' num2str(tiempo_total, '%.4f') ' s'])
 disp(['Rendimiento del sistema: ' num2str(fps_sistema, '%.2f') ' fps'])
 disp(['Velocidad de reproduccion: ' num2str(fps_reproduccion) ' fps'])
-disp(['Aceleracion del video final: ' num2str(aceleracion, '%.2f')])
 
 %% A partir del rendimiento anterior y de la velocidad de reproducción 
 % establecida, ¿cuál será la aceleración del vídeo final? 
+aceleracion = fps_reproduccion / fps_sistema;
+disp(['Aceleracion del video final: ' num2str(aceleracion, '%.2f')])
