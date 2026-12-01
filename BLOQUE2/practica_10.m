@@ -50,10 +50,8 @@ img_fondo = im2double(imread(fichero_img));
 preview(cam);
 pause(2); % Esperamos 2 segundos para estabilizar la iluminación
 
-% Si tu cámara soporta estas propiedades (compruébalo con set(cam)),
-% descomenta las dos líneas siguientes para evitar cambios de luz automáticos:
-% set(cam, 'ExposureMode', 'manual');
-% set(cam, 'WhiteBalanceMode', 'manual');
+set(cam, 'ExposureMode', 'manual');
+set(cam, 'WhiteBalanceMode', 'manual');
 
 disp('Pulsa una tecla para capturar el fondo que se desea eliminar...');
 pause
