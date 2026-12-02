@@ -90,24 +90,24 @@
 
 % =========================================================
 % MACRO PARA CAPTURAS
-% Uso: \captura{num_practica}{num_captura}{Pie de figura}
+% Uso: \captura[ancho]{num_practica}{num_captura}{Pie de figura}
 % =========================================================
-\newcommand{\captura}[3]{%
+\newcommand{\captura}[4][0.88\textwidth]{%
 	\begin{figure}[H]
 		\centering
-		\IfFileExists{capturas/captura_p#1_#2.png}{%
-			\includegraphics[width=0.88\textwidth]{capturas/captura_p#1_#2.png}%
+		\IfFileExists{capturas/captura_p#2_#3.png}{%
+			\includegraphics[width=#1]{capturas/captura_p#2_#3.png}%
 		}{%
 			\fbox{%
 				\parbox[c][4.5cm][c]{0.80\textwidth}{%
 					\centering
 					Insertar aquí la captura\\[0.3cm]
-					\texttt{captura\_p#1\_#2.png}%
+					\texttt{captura\_p#2\_#3.png}%
 				}%
 			}%
 		}
-		\caption{#3}
-		\label{fig:p#1-#2}
+		\caption{#4}
+		\label{fig:p#2-#3}
 	\end{figure}%
 }
 
@@ -296,16 +296,18 @@
 	\section{Práctica nº 06: Captura de imágenes}
 	
 	\subsection{Selección de dispositivo, resolución y captura en dos instantes}
-	Se selecciona el dispositivo mediante \texttt{webcamlist} y \texttt{webcam}, se escoge la resolución deseada del listado \texttt{AvailableResolutions}, se muestran las propiedades del objeto con \texttt{get(cam)} y se capturan dos imágenes en instantes distintos mediante \texttt{snapshot(cam)}.
-	\captura{6}{1}{Imágenes capturadas en dos instantes de tiempo distintos ($t_1$ y $t_2$).}
+	Se selecciona el dispositivo mediante \texttt{webcamlist} y \texttt{webcam}, se escoge la resolución deseada del listado \texttt{AvailableResolutions}, se muestran las propiedades del objeto con \texttt{get(cam)}, se abre la ventana de previsualización mediante \texttt{preview(cam)} y se capturan dos imágenes en instantes distintos utilizando \texttt{snapshot(cam)}.
+	\captura[0.62\textwidth]{6}{1}{Ventana de previsualización de la cámara web abierta mediante \texttt{preview(cam)}.}
+	\captura{6}{2}{Imágenes capturadas desde la cámara web en dos instantes de tiempo distintos ($t_1$ y $t_2$).}
 	
 	\subsection{Segmentación de las diferencias entre capturas}
-	Se convierten ambas imágenes a escala de grises, se calcula su diferencia absoluta $|I_2 - I_1|$ y se binariza con \texttt{imbinarize}. A continuación se aplican operaciones morfológicas de cierre (\texttt{imclose}), relleno de huecos (\texttt{imfill}) y filtrado por área (\texttt{bwareaopen}) para eliminar el ruido y aislar las regiones que han cambiado entre ambos instantes.
-	\captura{6}{2}{Diferencia absoluta entre las dos capturas, binarización inicial y máscara morfológica limpia.}
+	Se convierten ambas imágenes a escala de grises, se calcula su diferencia absoluta $|I_1 - I_2|$ y se binariza aplicando un umbral ($\text{umbral} = 0{,}15$). A continuación se aplican operaciones morfológicas de filtrado por área (\texttt{bwareaopen}), cierre (\texttt{imclose}) y relleno de huecos (\texttt{imfill}) para eliminar el ruido y aislar las regiones que han cambiado entre ambos instantes.
+	\captura{6}{3}{Conversión a escala de grises de ambas capturas, diferencia absoluta (máscara inicial) y binarización por umbral (máscara limpia).}
 	
 	\subsection{Localización de diferencias con rectángulo de área mínima}
-	\captura{6}{3}{Identificación de las diferencias detectadas entre las dos capturas mediante \texttt{BoundingBox}.}
+	\captura[0.65\textwidth]{6}{4}{Identificación de los cambios detectados entre las dos capturas mediante \texttt{BoundingBox}.}
 	
+	\clearpage
 	\subsection{Código fuente}
 	\lstinputlisting[caption={\texttt{practica\_6.m}}]{../practica_6.m}
 	
@@ -366,14 +368,12 @@
 	
 	\subsection{Cálculo de parámetros y grabación de vídeo Time-Lapse}
 	Fijando la velocidad de reproducción en $\text{fps}_{\text{reproducción}} = 24\text{ fps}$, para un factor de aceleración deseado de $\text{aceleración} = 6$ y un tiempo de captura de $t_{\text{captura}} = 10\text{ s}$, el programa obtiene los parámetros del temporizador:
-	\[
-	\text{fps}_{\text{captura}} = \frac{\text{fps}_{\text{reproducción}}}{\text{aceleración}} = \frac{24}{6} = 4\text{ fps}, \quad
-	n = 10 \times 4 = 40\text{ imágenes}, \quad
+	\begin{gather*}
+	\text{fps}_{\text{captura}} = \frac{\text{fps}_{\text{reproducción}}}{\text{aceleración}} = \frac{24}{6} = 4\text{ fps} \\
+	n = 10 \times 4 = 40\text{ imágenes}, \qquad
 	T = \frac{1}{\text{fps}_{\text{captura}}} = 0{,}250\text{ s}
-	\]
-	Se configura el objeto \texttt{timer} en modo \texttt{'fixedRate'} con periodo $T = 0{,}25\text{ s}$ y $n = 40$ ejecuciones de la función de llamada \texttt{mi\_Funcion\_p9.m}, guardando el resultado en \texttt{salida\_p9.avi}.
-	\captura{9}{1}{Primer y último fotograma almacenados en el archivo de vídeo \textit{time-lapse}.}
-	\captura{9}{2}{Secuencia temporal de fotogramas capturados periódicamente durante la grabación \textit{time-lapse}.}
+	\end{gather*}
+	Se configura el objeto \texttt{timer} en modo \texttt{'fixedRate'} con periodo $T = 0{,}25\text{ s}$ y $n = 40$ ejecuciones de la función de llamada \texttt{mi\_Funcion\_p9.m}, guardando el resultado en \texttt{salida\_p9.avi}. El resultado obtenido con la cámara web se adjunta en el vídeo de demostración correspondiente a esta práctica.
 	
 	\subsection{Código fuente}
 	\lstinputlisting[caption={\texttt{practica\_9.m}}]{../practica_9.m}
@@ -388,11 +388,9 @@
 	
 	\subsection{Captura del fondo a eliminar y ajuste del nuevo fondo}
 	Se selecciona la imagen del nuevo fondo (\texttt{im21.jpg} o \texttt{im22.jpg}) con \texttt{uigetfile} y se abre la previsualización esperando 2 segundos para estabilizar la iluminación. A continuación se fijan la exposición y el balance de blancos en modo manual (\texttt{ExposureMode} y \texttt{WhiteBalanceMode} en \texttt{'manual'}) para evitar que el control automático de la cámara altere el brillo o el tono del fondo cuando entra el sujeto en escena. Tras capturar la imagen que contiene únicamente el fondo a eliminar, se reescala el nuevo fondo con \texttt{imresize} para igualar exactamente su resolución y se acotan sus valores al rango $[0, 1]$.
-	\captura{10}{1}{Imagen capturada únicamente con el fondo a eliminar y nuevo fondo (\texttt{im21.jpg}) reescalado.}
 	
 	\subsection{Efecto Chroma Key en tiempo real y generación de vídeo}
-	Para cada uno de los fotogramas capturados se calcula la distancia Manhattan respecto al fondo de referencia, se obtiene la mascarilla inicial (\texttt{alpha 1}) con $\text{umbral} = 0{,}20$ y se refina morfológicamente mediante relleno de huecos (\texttt{imfill}), eliminación de ruido pequeño (\texttt{bwareaopen} de $500$ píxeles), cierre con disco de radio $5$ (\texttt{imclose}) y un relleno final para obtener la mascarilla definitiva (\texttt{alpha}). En cada iteración se realiza la composición con el nuevo fondo, se muestra en una cuadrícula $2\times 2$ el fotograma capturado, el procesado y ambas mascarillas usando \texttt{drawnow}, y se almacena el resultado en \texttt{chroma\_tiempo\_real.avi}.
-	\captura{10}{2}{Visualización en tiempo real ($2\times 2$): fotograma capturado, fotograma procesado, mascarilla inicial (\texttt{alpha 1}) y mascarilla morfológica final (\texttt{alpha}).}
+	Para cada uno de los fotogramas capturados se calcula la distancia Manhattan respecto al fondo de referencia, se obtiene la mascarilla inicial (\texttt{alpha 1}) con $\text{umbral} = 0{,}20$ y se refina morfológicamente mediante relleno de huecos (\texttt{imfill}), eliminación de ruido pequeño (\texttt{bwareaopen} de $500$ píxeles), cierre con disco de radio $5$ (\texttt{imclose}) y un relleno final para obtener la mascarilla definitiva (\texttt{alpha}). En cada iteración se realiza la composición con el nuevo fondo, se muestra en una cuadrícula $2\times 2$ el fotograma capturado, el procesado y ambas mascarillas usando \texttt{drawnow}, y se almacena el resultado en \texttt{chroma\_tiempo\_real.avi}. El resultado del procesado en tiempo real con la cámara web se adjunta en el vídeo de demostración correspondiente a esta práctica.
 	
 	\subsubsection{Cuestión sobre el rendimiento y la aceleración del vídeo final}
 	Al capturar y procesar $n = 100$ fotogramas midiendo el tiempo de respuesta con \texttt{tic} y \texttt{toc}:
