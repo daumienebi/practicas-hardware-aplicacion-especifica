@@ -2,16 +2,8 @@
 clear; close all; clc;
 
 %% Seleccionar el archivo de video
-nombre = input('Nombre del video [video01.avi]: ', 's');
-if isempty(nombre)
-    nombre = 'video01.avi';
-end
-while ~exist(nombre, 'file')
-    disp('El archivo de video no existe');
-    nombre = input('Nombre del video: ', 's');
-end
-
-obj = VideoReader(nombre);
+fichero_video = uigetfile({'*.avi';'*.mpg'},'Selecciona el video con coches');
+obj = VideoReader(fichero_video);
 n_total = obj.NumFrames;
 
 %% Inicializar el fondo mediante el primer fotograma y parametros
@@ -23,9 +15,10 @@ B = im2double(rgb2gray(primer_frame));
 alpha = 0.02;
 umbral = 0.20;
 area_min = round(0.0012 * filas * columnas);
-se = strel('disk', 3);
+se = strel('rectangle', [4 4]);
 
 % Linea de salida cerca del borde inferior para contar cada coche una vez
+% Explicar en el informe
 linea_salida = filas - round(0.05 * filas);
 
 total_coches = 0;
@@ -33,9 +26,7 @@ num_frame = 1;
 hist_frames = [];
 hist_posY = [];
 colores = ['r', 'y', 'g', 'c', 'm', 'b'];
-
 figure
-
 %% Procesar el video fotograma a fotograma con media acumulativa
 while hasFrame(obj)
     t_ini = tic;
@@ -66,7 +57,6 @@ while hasFrame(obj)
             total_coches = total_coches + 1;
         end
     end
-
     fps = 1 / toc(t_ini);
 
     % Fotograma actual con los coches detectados
@@ -98,7 +88,6 @@ while hasFrame(obj)
     axis([0 n_total 0 filas])
     title(['TOTAL coches detectados: ' num2str(total_coches)])
     xlabel('No Fotograma')
-
     drawnow
 end
 
