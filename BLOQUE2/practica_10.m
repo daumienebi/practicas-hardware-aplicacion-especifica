@@ -50,10 +50,8 @@ img_fondo = im2double(imread(fichero_img));
 preview(cam);
 pause(2); % Esperamos 2 segundos para estabilizar la iluminación
 
-% Si tu cámara soporta estas propiedades (compruébalo con set(cam)),
-% descomenta las dos líneas siguientes para evitar cambios de luz automáticos:
-% set(cam, 'ExposureMode', 'manual');
-% set(cam, 'WhiteBalanceMode', 'manual');
+set(cam, 'ExposureMode', 'manual');
+set(cam, 'WhiteBalanceMode', 'manual');
 
 disp('Pulsa una tecla para capturar el fondo que se desea eliminar...');
 pause
@@ -92,7 +90,7 @@ open(Wobj);
 %% Iniciar el proceso del efecto chroma para cada uno de los fotogramas 
 % capturados. Se debe mostrar en una misma ventana cada imagen capturada y 
 % la imagen procesada.
-umbral = 0.45;
+umbral = 0.2;
 se = strel('disk', 5);
 
 figure
@@ -106,10 +104,11 @@ for i = 1:nImg
 
     % Distancia de color respecto al fondo capturado
     dist = abs(R - Rf) + abs(G - Gf) + abs(B - Bf);
-    alpha = dist > umbral;
-    alpha = bwareaopen(alpha, 500);
-    alpha = imclose(alpha, se);
-    alpha = imfill(alpha, 'holes');
+    alpha1 = dist > umbral;
+    alpha1 = imfill(alpha1,'holes');
+    alpha2 = bwareaopen(alpha1, 500);
+    alpha3 = imclose(alpha2, se);
+    alpha = imfill(alpha3, 'holes');
 
     % Composicion con el nuevo fondo
     Rc = R .* alpha + Rn .* (1 - alpha);
@@ -119,8 +118,10 @@ for i = 1:nImg
 
     writeVideo(Wobj, frame2);
 
-    subplot(1,2,1), imshow(frame1), title(['Frame capturado #' num2str(i)])
-    subplot(1,2,2), imshow(frame2), title('Frame procesado')
+    subplot(2,2,1), imshow(frame1), title(['Frame capturado #' num2str(i)])
+    subplot(2,2,2), imshow(frame2), title('Frame procesado')
+    subplot(2,2,3), imshow(alpha1), title('alpha 1')
+    subplot(2,2,4), imshow(alpha), title('alpha')
     drawnow
 end
 
